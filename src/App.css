@@ -1,0 +1,503 @@
+/* =====================================================
+   RESET
+===================================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   GLOBAL
+===================================================== */
+body {
+  font-family: "Inter", Arial, sans-serif;
+  background: #f4f6fb;
+  color: #333;
+  font-size: 14px;
+}
+
+/* =====================================================
+   APP LAYOUT
+===================================================== */
+.App {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+}
+
+.App-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 25px;
+  background: linear-gradient(135deg, #3f51b5, #1a237e);
+  color: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.App-header h1 {
+  font-size: 2.4rem;
+  letter-spacing: 1px;
+}
+
+.App-footer {
+  text-align: center;
+  margin-top: 30px;
+  color: #666;
+}
+
+/* =====================================================
+   FORM UI (COOL MODERN LOOK)
+===================================================== */
+.invoice-form-container {
+  background: #fff;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+}
+
+.invoice-form-container h2 {
+  font-size: 1.8rem;
+  margin-bottom: 25px;
+  color: #1a237e;
+}
+
+.form-section {
+  margin-bottom: 35px;
+  padding-bottom: 25px;
+  border-bottom: 1px dashed #d0d5ff;
+}
+
+.form-section h3 {
+  font-size: 1.3rem;
+  color: #283593;
+  margin-bottom: 15px;
+  padding-left: 12px;
+  border-left: 5px solid #3f51b5;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-bottom: 20px;
+}
+
+.form-group {
+  flex: 1;
+  min-width: 220px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #3f51b5;
+  box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.15);
+}
+
+.amount-field,
+.fixed-field,
+.readonly-field {
+  background: #f1f3f8;
+  font-weight: bold;
+  cursor: not-allowed;
+}
+
+/* Trader Info */
+.trader-select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 2px solid #3f51b5;
+  border-radius: 6px;
+  font-size: 16px;
+  margin-bottom: 15px;
+  font-weight: 500;
+}
+
+.trader-info {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 6px;
+  margin-top: 10px;
+  border-left: 4px solid #4caf50;
+}
+
+.trader-info p {
+  margin: 5px 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Invoice Number Input */
+.invoice-number-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.invoice-prefix {
+  font-weight: bold;
+  color: #1a237e;
+  padding: 8px 12px;
+  background: #e8eaf6;
+  border-radius: 4px;
+  border: 1px solid #c5cae9;
+}
+
+.invoice-suffix {
+  padding: 12px 15px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.invoice-full {
+  margin-top: 8px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  font-size: 13px;
+  border: 1px solid #e0e0e0;
+}
+
+/* =====================================================
+   ITEM CARD
+===================================================== */
+.item-row {
+  background: #f9faff;
+  border: 1px solid #e0e3ff;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.item-row h4 {
+  color: #1a237e;
+  margin-bottom: 10px;
+}
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+/* Form Actions */
+.form-actions {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.add-item-btn,
+.generate-btn {
+  width: 100%;
+  padding: 14px;
+  font-weight: bold;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
+  color: #fff;
+  margin-top: 15px;
+  transition: transform 0.2s;
+}
+
+.generate-btn {
+  background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+  width: 30%;
+  padding: auto;
+}
+
+.add-item-btn:hover,
+.generate-btn:hover {
+  transform: translateY(-2px);
+}
+
+.remove-item-btn {
+  background: #f44336;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* =====================================================
+   TEMPLATE CONTROLS
+===================================================== */
+.template-controls {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.back-btn,
+.print-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.back-btn {
+  background: #e0e0e0;
+}
+
+.print-btn {
+  background: linear-gradient(135deg, #1a237e, #3949ab);
+  color: #fff;
+}
+
+/* =====================================================
+   INVOICE TEMPLATE (PRINT-PERFECT)
+===================================================== */
+.invoice-template {
+  width: 210mm;
+  min-height: 297mm;
+  margin: auto;
+  padding: 12mm;
+  background: #fff;
+  font-family: "Times New Roman", serif;
+  font-size: 11px;
+  color: #000;
+}
+
+.invoice-template * {
+  font-family: "Times New Roman", serif;
+}
+
+/* =====================================================
+   TABLES
+===================================================== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+td,
+th {
+  border: 1px solid #000;
+  padding: 6px 8px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+th {
+  background: #f0f0f0;
+  text-align: center;
+  font-weight: bold;
+}
+
+.main-table{
+  width: 100%;
+}
+
+.main-table th{
+ border: 1px solid #000;
+}
+
+.items-main-table td,
+.items-main-table th {
+  text-align: center;
+  padding: 10px 6px;
+  font-size: 14px;
+}
+
+.amount-cell {
+  text-align: right;
+  font-weight: bold;
+}
+
+/* =====================================================
+   TITLES & HELPERS
+===================================================== */
+.building_material,
+.invoice-header {
+  text-align: center;
+  font-weight: bold;
+  font-size: 19px;
+}
+
+/* Seller Info */
+.seller-cell {
+  width: 70%;
+  padding: 5px 0 !important;
+}
+
+.seller-info {
+  font-size: 18px;
+  text-align: center;
+}
+
+.seller-name {
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+
+.seller-address {
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.seller-contact,
+.seller-gstin {
+  margin: 1px 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.invoice-info{
+  min-width: 250px;
+}
+
+.invoice-details-no,
+.invoice-details-date {
+  margin: 1px 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* consignee info */
+.consignee-details {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.consignee-details span {
+  margin-left: 20px;
+}
+
+.consignee-header{
+  font-size: 17px;
+  margin-left: 5px;
+}
+
+.po-details{
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.packing-detail{
+  font-weight: normal;
+  font-size: 14px;
+}
+
+.term-and-condition{
+  font-weight: normal;
+  font-size: 12px;
+}
+
+.term-and-condition span {
+  margin-left: 10px;
+}
+
+.totals-cell{
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.totals-cell-words{
+  font-size: 12px;
+  padding: 10px;
+}
+
+.declaration-cell{
+  max-width: 100%;
+  font-weight: normal;
+  margin-top: 10px;
+  margin-bottom: 20px;
+  font-size: 12px;
+}
+
+.signature {
+  text-align: center;
+  margin-top: 60px;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+@media (max-width: 768px) {
+  .invoice-template {
+    width: 100%;
+    padding: 8mm;
+    font-size: 10px;
+  }
+
+  td,
+  th {
+    font-size: 9px;
+  }
+}
+
+
+/* ===================== FINAL A4 PRINT FIX ===================== */
+@media print {
+
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    width: 210mm;
+    height: 297mm;
+    margin: 0;
+    padding: 0;
+    background: white !important;
+  }
+
+  /* Hide non-invoice UI */
+  .App-header,
+  .App-footer,
+  .template-controls,
+  .invoice-form-container {
+    display: none !important;
+  }
+
+  /* Force invoice to fill page */
+  .invoice-template-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .outer-table {
+    width: 100%;
+    min-height: 277mm;
+    /* A4 height minus margins */
+    border: 2px solid #000;
+    border-collapse: collapse;
+  }
+
+  /* Prevent browser shrinking */
+  table {
+    page-break-inside: avoid;
+  }
+
+}
