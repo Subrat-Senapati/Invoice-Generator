@@ -31,7 +31,11 @@ function App() {
 
       <main className="App-main">
         {!showTemplate ? (
-          <InvoiceForm onGenerateInvoice={handleGenerateInvoice} />
+          <InvoiceForm 
+            onGenerateInvoice={handleGenerateInvoice} 
+            // Pass existing data back to form
+            initialData={invoiceData}
+          />
         ) : (
           <InvoiceTemplate 
             invoiceData={invoiceData} 

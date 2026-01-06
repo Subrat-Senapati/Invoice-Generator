@@ -19,6 +19,38 @@ function InvoiceTemplate({ invoiceData, onBack }) {
         return timeString.replace(/:00$/, '');
     };
 
+    // Calculate R/O (round off) value - Round DOWN to nearest 10
+    const calculateRoundOff = (totalAmount) => {
+        const amount = parseFloat(totalAmount);
+        // Get the last digit of the integer part
+        const integerPart = Math.floor(amount);
+        const lastDigit = integerPart % 10;
+
+        // Round down to nearest 10
+        const roundedToTen = integerPart - lastDigit;
+
+        // Calculate difference
+        const difference = amount - roundedToTen;
+
+        return (difference).toFixed(2);
+    };
+
+    // Calculate rounded total amount - Round DOWN to nearest 10
+    const calculateRoundedTotal = (totalAmount) => {
+        const amount = parseFloat(totalAmount);
+        const integerPart = Math.floor(amount);
+        const lastDigit = integerPart % 10;
+
+        // Round down to nearest 10
+        const roundedToTen = integerPart - lastDigit;
+
+        return roundedToTen.toFixed(2);
+    };
+
+    // Get rounded total and round off values
+    const roundedTotal = calculateRoundedTotal(invoiceData.totalAmount);
+    const roundOffValue = calculateRoundOff(invoiceData.totalAmount);
+
     return (
         <div className="invoice-template-container">
             <div className="template-controls">
@@ -52,23 +84,45 @@ function InvoiceTemplate({ invoiceData, onBack }) {
                         </td>
                     </tr>
 
-                    {/* CONSIGNEE + PO */}
+                    {/* CONSIGNEE + PO - Fixed to match image format */}
                     <tr>
                         <td colSpan="4" className="consignee-details">
                             <b className="consignee-header">Consignee :</b><br />
-                            <span>NAME : {invoiceData.consigneeName}</span><br />
-                            <span>ADDRESS : {invoiceData.consigneeAddress} </span><br />
-                            <span>CITY : {invoiceData.consigneeCity} </span><br />
-                            <span>GSTIN NO. : {invoiceData.consigneeGSTIN || ""}</span>
+                            <div className="consignee-line">
+                                <span className="consignee-label">NAME :</span> {invoiceData.consigneeName}
+                            </div>
+                            <div className="consignee-line">
+                                <span className="consignee-label">ADDRESS :</span> {invoiceData.consigneeAddress}
+                            </div>
+                            <div className="consignee-line">
+                                <span className="consignee-label">CITY :</span> {invoiceData.consigneeCity}
+                            </div>
+                            <div className="consignee-line">
+                                <span className="consignee-label">GSTIN NO. :</span> {invoiceData.consigneeGSTIN || ""}
+                            </div>
                         </td>
                         <td colSpan="4" className="po-details">
-                            <b>P.O. No :</b> {invoiceData.poNumber}<br />
-                            <b>Date :</b> {invoiceData.poDate}<br />
-                            <b>Nature of Supply :</b> Goods<br />
-                            <b>Place of Supply :</b> {invoiceData.placeOfSupply}<br />
-                            <b>Date of Supply :</b> {formatDate(invoiceData.dateOfSupply)}<br />
-                            <b>Time of Supply :</b> {formatTime(invoiceData.timeOfSupply)}<br />
-                            <b>Sent Through :</b> {invoiceData.sentThrough}
+                            <div className="po-line">
+                                <b>P.O. No :</b> {invoiceData.poNumber}
+                            </div>
+                            <div className="po-line">
+                                <b>Date :</b> {invoiceData.poDate}
+                            </div>
+                            <div className="po-line">
+                                <b>Nature of Supply :</b> Goods
+                            </div>
+                            <div className="po-line">
+                                <b>Place of Supply :</b> {invoiceData.placeOfSupply}
+                            </div>
+                            <div className="po-line">
+                                <b>Date of Supply :</b> {formatDate(invoiceData.dateOfSupply)}
+                            </div>
+                            <div className="po-line">
+                                <b>Time of Supply :</b> {formatTime(invoiceData.timeOfSupply)}
+                            </div>
+                            <div className="po-line">
+                                <b>Sent Through :</b> {invoiceData.sentThrough}
+                            </div>
                         </td>
                     </tr>
 
@@ -130,8 +184,8 @@ function InvoiceTemplate({ invoiceData, onBack }) {
                             </div>
 
                             <div className="term-and-condition">
-                                Term & Condition : <br />
-                                <span>1.Interest 24% p.a. will be charged if the invoice is not paid after due date. <br /></span>
+                                <b>Term & Condition : </b><br />
+                                <span>1. Interest 24% p.a. will be charged if the invoice is not paid after due date. <br /></span>
                                 <span>2. All disputes are Subject to Odisha Jurisdiction only.</span>
                             </div>
                         </td>
@@ -141,7 +195,7 @@ function InvoiceTemplate({ invoiceData, onBack }) {
                                 { label: "Total Taxable Amount", value: invoiceData.totalTaxableAmount },
                                 { label: `CGST @ ${invoiceData.cgstRate}%`, value: invoiceData.cgstAmount },
                                 { label: `SGST @ ${invoiceData.sgstRate}%`, value: invoiceData.sgstAmount },
-                                { label: "R/O", value: " (-) " + (invoiceData.totalAmount % 1).toFixed(2) }
+                                { label: "R/O", value: " (-) " + roundOffValue }
                             ].map((item, index) => (
                                 <div key={index} className="totals-cell">
                                     <span>{item.label}:</span>
@@ -154,13 +208,13 @@ function InvoiceTemplate({ invoiceData, onBack }) {
                     {/* AMOUNT */}
                     <tr>
                         <td colSpan="4" className="totals-cell-words">
-                            <b>Amount in Words : </b> <br />
-                            {formatAmountInWords(Math.trunc(invoiceData.totalAmount))}
+                            Amount in Words: 
+                            {" " + formatAmountInWords(Math.trunc(invoiceData.totalAmount))}
                         </td>
                         <td colSpan="4" >
                             <div className="totals-cell">
                                 <span>Total Amount : </span>
-                                <span>{Math.trunc(invoiceData.totalAmount).toFixed(2)}</span>
+                                <span>{roundedTotal}</span>
                             </div>
                         </td>
                     </tr>

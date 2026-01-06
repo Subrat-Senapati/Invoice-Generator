@@ -8,7 +8,31 @@ const traders = [
     phone: "+91 9439263769",
     gstin: "21BGGPM4543P1Z5",
     invoicePrefix: "SSTO5/", // Fixed prefix for Omm Sai Traders
-    poDate: "08.11.18" // Fixed PO Date for Omm Sai Traders
+    poDate: "08.11.18", // Fixed PO Date for Omm Sai Traders
+    // Predefined values specific to Omm Sai Traders
+    defaultValues: {
+      cgstRate: '9', // From page 2
+      sgstRate: '9', // From page 2
+      timeOfSupply: '2.00pm',
+      sentThrough: 'By Truck',
+      placeOfSupply: 'Cuttack',
+      // Default consignee for Omm Sai Traders (from page 1)
+      consigneeName: 'P.E.O Kantapada G.P',
+      consigneeAddress: 'Block- Kantapada',
+      consigneeCity: 'Cuttack',
+      // Default items for Omm Sai Traders (from page 1 and 2)
+      items: [
+        {
+          partNo: 'TMT',
+          partName: 'STEEL',
+          hsnCode: '',
+          uom: 'Kg',
+          quantity: '155',
+          rate: '350.00',
+          amount: '54250.00'
+        }
+      ]
+    }
   },
   {
     id: 2,
@@ -17,53 +41,96 @@ const traders = [
     phone: "+91 9124447428 / 9938826238",
     gstin: "21AXEPS8759F2Z5",
     invoicePrefix: "LNT/68/", // Fixed prefix for Laxmi Nursingha Traders
-    poDate: "29.09.18" // Fixed PO Date for Laxmi Nursingha Traders
+    poDate: "29.09.18", // Fixed PO Date for Laxmi Nursingha Traders
+    // Predefined values specific to Laxmi Nursingha Traders
+    defaultValues: {
+      cgstRate: '14', // From page 4
+      sgstRate: '14', // From page 4
+      timeOfSupply: '2.00pm',
+      sentThrough: 'By Truck',
+      placeOfSupply: 'Cuttack',
+      // Default consignee for Laxmi Nursingha Traders (from page 3)
+      consigneeName: 'J.E. Kantapada',
+      consigneeAddress: 'BLOCK- Kantapada',
+      consigneeCity: 'Cuttack',
+      // Default items for Laxmi Nursingha Traders (from page 3)
+      items: [
+        {
+          partNo: 'CEMENT',
+          partName: 'Ultratech',
+          hsnCode: '',
+          uom: 'Bag',
+          quantity: '48',
+          rate: '296.88',
+          amount: '14250.24'
+        }
+      ]
+    }
   }
 ];
 
-function InvoiceForm({ onGenerateInvoice }) {
-  const [selectedTrader, setSelectedTrader] = useState(traders[0]);
-  const [invoicePrefix, setInvoicePrefix] = useState("");
-  const [invoiceSuffix, setInvoiceSuffix] = useState("");
-  const [formData, setFormData] = useState({
-    invoiceNumber: '',
-    date: '',
-    consigneeName: '',
-    consigneeAddress: '',
-    consigneeCity: '',
-    consigneeGSTIN: '',
-    poNumber: '',
-    poDate: traders[0].poDate, // Set initial PO Date
-    placeOfSupply: 'Cuttack',
-    dateOfSupply: '',
-    timeOfSupply: '2.00pm',
-    sentThrough: 'By Truck',
-    items: [
-      {
-        partNo: '',
-        partName: '',
-        hsnCode: '',
-        uom: '',
-        quantity: '',
-        rate: '',
-        amount: ''
-      }
-    ],
-    totalFreight: '0.00',
-    cgstRate: '14',
-    sgstRate: '14'
+function InvoiceForm({ onGenerateInvoice, initialData }) {
+  // Get initial trader based on initialData or default to first trader
+  const getInitialTrader = () => {
+    if (initialData && initialData.trader) {
+      return traders.find(t => t.id === initialData.trader.id) || traders[1];
+    }
+    return traders[1];
+  };
+
+  const [selectedTrader, setSelectedTrader] = useState(getInitialTrader());
+  const [invoiceSuffix, setInvoiceSuffix] = useState(() => {
+    if (initialData && initialData.invoiceNumber && selectedTrader.invoicePrefix) {
+      // Extract suffix from existing invoice number
+      return initialData.invoiceNumber.replace(selectedTrader.invoicePrefix, "");
+    }
+    return "";
   });
 
-  // Update PO Date when trader changes
-  useEffect(() => {
-    setFormData(prev => ({
-      ...prev,
-      poDate: selectedTrader.poDate
-    }));
-    
-    // Reset invoice number when trader changes
-    setInvoiceSuffix("");
-  }, [selectedTrader]);
+  // Function to get initial form data based on trader or existing data
+  const getInitialFormData = () => {
+    if (initialData) {
+      // Return the existing data when coming back from template
+      return {
+        ...initialData,
+        // Ensure items array exists
+        items: initialData.items || [
+          {
+            partNo: '',
+            partName: '',
+            hsnCode: '',
+            uom: '',
+            quantity: '',
+            rate: '',
+            amount: ''
+          }
+        ]
+      };
+    }
+
+    // Return default data for new form
+    return {
+      invoiceNumber: '',
+      date: '',
+      consigneeName: selectedTrader.defaultValues.consigneeName,
+      consigneeAddress: selectedTrader.defaultValues.consigneeAddress,
+      consigneeCity: selectedTrader.defaultValues.consigneeCity,
+      consigneeGSTIN: '',
+      poNumber: '',
+      poDate: selectedTrader.poDate,
+      placeOfSupply: selectedTrader.defaultValues.placeOfSupply,
+      dateOfSupply: '',
+      timeOfSupply: selectedTrader.defaultValues.timeOfSupply,
+      sentThrough: selectedTrader.defaultValues.sentThrough,
+      items: selectedTrader.defaultValues.items.map(item => ({ ...item })),
+      totalFreight: '0.00',
+      cgstRate: selectedTrader.defaultValues.cgstRate,
+      sgstRate: selectedTrader.defaultValues.sgstRate
+    };
+  };
+
+  const [formData, setFormData] = useState(getInitialFormData());
+
 
   // Update invoice number when suffix changes
   useEffect(() => {
@@ -72,23 +139,28 @@ function InvoiceForm({ onGenerateInvoice }) {
       ...prev,
       invoiceNumber: fullInvoiceNumber
     }));
-  }, [invoicePrefix, invoiceSuffix]);
+  }, [invoiceSuffix, selectedTrader]);
 
-  // Set date of supply same as invoice date
+  // Set date of supply same as invoice date (only for new forms)
   useEffect(() => {
-    if (formData.date) {
+    if (formData.date && !initialData) {
       setFormData(prev => ({
         ...prev,
         dateOfSupply: formData.date
       }));
     }
-  }, [formData.date]);
+  }, [formData.date, initialData]);
 
   const handleTraderChange = (e) => {
     const traderId = parseInt(e.target.value);
     const trader = traders.find(t => t.id === traderId);
     setSelectedTrader(trader);
-    setInvoicePrefix(trader.invoicePrefix);
+
+    // Update form data with new trader's defaults if we're not editing existing data
+    if (!initialData) {
+      const newFormData = getInitialFormData();
+      setFormData(newFormData);
+    }
   };
 
   const handleInvoiceSuffixChange = (e) => {
@@ -154,7 +226,7 @@ function InvoiceForm({ onGenerateInvoice }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
+
     // Calculate totals
     const totalTaxableAmount = formData.items.reduce((sum, item) => {
       return sum + (parseFloat(item.amount) || 0);
@@ -180,15 +252,15 @@ function InvoiceForm({ onGenerateInvoice }) {
     <div className="invoice-form-container">
       <h2>Create GST Invoice</h2>
       <form onSubmit={handleSubmit} className="invoice-form">
-        
+
         {/* Trader Selection */}
         <div className="form-section">
           <h3>Select Trader</h3>
           <div className="form-row">
             <div className="form-group full-width">
               <label>Trader *</label>
-              <select 
-                value={selectedTrader.id} 
+              <select
+                value={selectedTrader.id}
                 onChange={handleTraderChange}
                 className="trader-select"
               >
@@ -203,9 +275,6 @@ function InvoiceForm({ onGenerateInvoice }) {
                 <p><strong>Phone:</strong> {selectedTrader.phone}</p>
                 <p><strong>GSTIN:</strong> {selectedTrader.gstin}</p>
                 <p><strong>Fixed PO Date:</strong> {selectedTrader.poDate}</p>
-                {selectedTrader.invoicePrefix && (
-                  <p><strong>Fixed Invoice Prefix:</strong> {selectedTrader.invoicePrefix}</p>
-                )}
               </div>
             </div>
           </div>
@@ -239,7 +308,7 @@ function InvoiceForm({ onGenerateInvoice }) {
                   value={formData.invoiceNumber}
                   onChange={handleChange}
                   required
-                  placeholder="Enter invoice number (e.g., 5530, LNT/130/18)"
+                  placeholder="Enter invoice number"
                 />
               )}
             </div>
